@@ -14,21 +14,29 @@ params = {
     "itemId": 6123,
     "dateTime[after]": args.start,
     "dateTime[before]": args.end,
-    "itemsPerPage": 25
+    "itemsPerPage": 10000
     }
 headers = {"accept": "application/vnd.api+json"}
-response = requests.get(url, params=params, headers=headers)
-response.raise_for_status()
-
-print(response.status_code) 
-print(response.url) 
 
 project_root = (Path(__file__).resolve().parent.parent) 
 output_folder = project_root /"data"/"raw"
 output_folder.mkdir(parents=True, exist_ok=True)
 
-p = output_folder / f"lake_mead_{args.start}_{args.end}.json"
+page = 1 
 
-tmp = p.with_suffix(".json.tmp")
-tmp.write_text(response.text) 
-os.replace(tmp, p) 
+while True: 
+    params["page"] = page 
+    response = requests.get(url, params=params, headers=headers)
+    response.raise_for_status()
+    payload = response.json() 
+    print(response.url) 
+
+    p = output_folder / f"lake_mead_{args.start}_{args.end}_p{page}.json"
+
+    tmp = p.with_suffix(".json.tmp")
+    tmp.write_text(response.text) 
+    os.replace(tmp, p) 
+
+    if "next" not in payload["links"]:
+        break
+    page += 1
