@@ -1,11 +1,17 @@
 import requests
+import argparse
 from pathlib import Path
+
+parser = argparse.ArgumentParser(description="Get Date.")
+parser.add_argument("--start", required=True)
+parser.add_argument("--end", required=True) 
+args = parser.parse_args()  
 
 url = "https://data.usbr.gov/rise/api/result"
 params = {
     "itemId": 6123,
-    "dateTime[after]": "1935-02-02",
-    "dateTime[before]": "1935-04-30",
+    "dateTime[after]": args.start,
+    "dateTime[before]": args.end,
     "itemsPerPage": 25
     }
 headers = {"accept": "application/vnd.api+json"}
@@ -14,5 +20,9 @@ response = requests.get(url, params=params, headers=headers)
 print(response.status_code) 
 print(response.url) 
 
-p = Path("data/raw") / "response.json"
+project_root = (Path(__file__).resolve().parent.parent) 
+output_folder = project_root /"data"/"raw"
+output_folder.mkdir(parents=True, exist_ok=True)
+
+p = output_folder / f"lake_mead_{args.start}_{args.end}.json"
 p.write_text(response.text)
