@@ -1,7 +1,7 @@
 import requests
 import argparse
 from pathlib import Path
-from datetime import date
+from datetime import date, timedelta
 import os
 
 parser = argparse.ArgumentParser(description="Get Date.")
@@ -13,7 +13,8 @@ url = "https://data.usbr.gov/rise/api/result"
 params = {
     "itemId": 6123,
     "dateTime[after]": args.start,
-    "dateTime[before]": args.end,
+    #RISE treats a bare date as midnight and readings are stamped 07:00, so the bound needs a day's headroom
+    "dateTime[before]": args.end + timedelta(days=1),
     "itemsPerPage": 10000
     }
 headers = {"accept": "application/vnd.api+json"}
