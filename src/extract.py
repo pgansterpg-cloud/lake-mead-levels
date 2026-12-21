@@ -3,6 +3,7 @@ import argparse
 from pathlib import Path
 from datetime import date, timedelta
 import os
+from dotenv import load_dotenv
 
 parser = argparse.ArgumentParser(description="Get Date.")
 parser.add_argument("--start", required=True, type= date.fromisoformat)
