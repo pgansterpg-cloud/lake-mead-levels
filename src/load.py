@@ -1,8 +1,34 @@
+import json
 import os 
 from dotenv import load_dotenv
 from pathlib import Path 
+from datetime import date
 
 project_root = Path(__file__).resolve().parent.parent
 load_dotenv(project_root/".env")
+raw_folder = project_root/"data"/"raw" 
 
 db_url = os.getenv("DATABASE_URL")
+
+if db_url is None:
+    raise RuntimeError("DATABASE_URL not found — is .env in the project root?")
+
+
+records = [] 
+
+for file in sorted(raw_folder.glob("*.json")):
+    read = file.read_text(encoding="utf-8")
+    payload = json.loads(read) 
+    records.extend(payload["data"])
+
+
+rows = []
+
+for r in records: 
+    observed_on = date.fromisoformat(r["attributes"]["dateTime"][:10])
+    elevation_ft = r["attributes"]["result"]
+    rows.append((observed_on, elevation_ft))
+
+print(len(rows))
+print(rows[0])
+print(rows[-1])
